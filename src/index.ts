@@ -65,14 +65,15 @@ function createMcpServer(): McpServer {
 }
 
 async function runStdio(): Promise<void> {
+  // Allow server to start without auth for tool listing purposes
+  // Auth will be validated when tools are actually called
   try {
     const auth = getFortnoxAuth();
     if (!auth.isAuthenticated()) {
-      throw new Error("FORTNOX_REFRESH_TOKEN not set");
+      console.error("WARNING: FORTNOX_REFRESH_TOKEN not set. Tools will not work without proper authentication.");
     }
   } catch (error) {
-    console.error(`ERROR: ${error instanceof Error ? error.message : String(error)}`);
-    process.exit(1);
+    console.error("WARNING: Authentication check failed:", error instanceof Error ? error.message : String(error));
   }
 
   const server = createMcpServer();
